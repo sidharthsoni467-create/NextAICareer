@@ -1,0 +1,27 @@
+<header class="header">
+    <div class="header-content">
+    <div class="header-left">
+        <h1 class="page-title">{{ getPageTitle() }}</h1>
+    </div>
+
+    <div class="header-right">
+        <!-- <div class="promo-banner" *ngIf="showPromoBanner">
+        <div class="promo-content">
+            <span class="promo-icon">⚡</span>
+            <span class="promo-text">Get Hired Faster with Turbo - Student Discount Available!</span>
+        </div>
+        <button class="promo-close" (click)="closeBanner()">×</button>
+        </div> -->
+
+        <div class="user-profile" *ngIf="currentUser">
+        <div class="user-avatar">
+            <span>{{ getUserInitials() }}</span>
+        </div>
+        <div class="user-info">
+            <div class="user-name">{{ currentUser.full_name }}</div>
+            <!-- <div class="user-role">Your AI Copilot</div> -->
+        </div>
+        </div>
+    </div>
+    </div>
+</header>

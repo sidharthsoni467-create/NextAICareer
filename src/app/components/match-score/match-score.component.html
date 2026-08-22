@@ -1,0 +1,39 @@
+<ion-card>
+  <div class="match-score" [ngClass]="getScoreClass()">
+    <div class="score-circle">
+      <svg class="progress-ring" width="60" height="60">
+        <circle
+          class="progress-ring-background"
+          stroke="currentColor"
+          stroke-width="4"
+          fill="transparent"
+          [attr.r]="radius"
+          cx="30"
+          cy="30"
+        ></circle>
+
+        <circle
+          class="progress-ring-progress"
+          stroke="currentColor"
+          stroke-width="4"
+          fill="transparent"
+          [attr.r]="radius"
+          cx="30"
+          cy="30"
+          [style.stroke-dasharray]="circumference"
+          [style.stroke-dashoffset]="strokeOffset"
+        ></circle>
+      </svg>
+      <div class="score-text">
+        <!-- Display rounded score -->
+        <span class="score-number">{{ roundedScore }}%</span>
+      </div>
+    </div>
+
+    <div class="match-label">{{ matchType }}</div>
+
+    <div class="additional-info" *ngIf="additionalInfo">
+      {{ additionalInfo }}
+    </div>
+  </div>
+</ion-card>

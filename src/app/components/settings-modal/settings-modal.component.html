@@ -1,0 +1,120 @@
+<div class="modal-overlay" *ngIf="isOpen" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+        <h2>Settings</h2>
+        <button class="close-btn" (click)="closeModal()">×</button>
+    </div>
+
+    <div class="modal-body">
+        <div class="settings-nav">
+        <button 
+            *ngFor="let section of sections"
+            class="nav-item"
+            [class.active]="activeSection === section.id"
+            (click)="setActiveSection(section.id)"
+        >
+            <i [innerHTML]="getIcon(section.icon)"></i>
+            <span>{{ section.label }}</span>
+        </button>
+        </div>
+
+        <div class="settings-content">
+        <!-- Login & Security Section -->
+        <div *ngIf="activeSection === 'login-security'" class="settings-section">
+            <h3>Login & Security</h3>
+            
+            <div class="form-group">
+            <label>Email</label>
+            <input 
+                type="email" 
+                [value]="currentUser?.email" 
+                readonly
+                class="form-input readonly"
+            >
+            </div>
+
+<div class="form-group">
+  <label>Password</label>
+  <div class="password-field">
+    <input type="password" placeholder="Current password" [(ngModel)]="resetPasswordData.currentPassword" class="form-input">
+    <input type="password" placeholder="New password" [(ngModel)]="resetPasswordData.newPassword" class="form-input">
+    <input type="password" placeholder="Confirm new password" [(ngModel)]="resetPasswordData.confirmPassword" class="form-input">
+    <button class="btn-secondary" (click)="resetPassword()">Reset Password</button>
+    <p class="success-message" *ngIf="passwordResetMessage">{{ passwordResetMessage }}</p>
+    <p class="error-message" *ngIf="passwordResetError">{{ passwordResetError }}</p>
+  </div>
+</div>
+
+
+            <div class="form-group">
+            <label>Delete my account</label>
+            <p class="help-text">Permanently delete your NextAICareer account and all associated data</p>
+            <button class="btn-danger" (click)="deleteAccount()">Delete my account</button>
+
+            </div>
+        </div>
+
+        <!-- Subscriptions Section -->
+        <div *ngIf="activeSection === 'subscriptions'" class="settings-section">
+            <h3>Subscriptions</h3>
+            
+            <div class="subscription-info">
+            <div class="current-plan">
+                <h4>Current Plan: Free</h4>
+                <p>You're currently on the free plan. Upgrade to unlock premium features.</p>
+                <button class="btn-primary">Upgrade to Pro</button>
+            </div>
+            </div>
+        </div>
+
+        <!-- Job Alerts Section -->
+        <div *ngIf="activeSection === 'job-alerts'" class="settings-section">
+            <h3>Job Alerts Preference</h3>
+            
+            <div class="form-group">
+            <div class="checkbox-group">
+                <input type="checkbox" id="email-alerts" [(ngModel)]="emailAlerts">
+                <label for="email-alerts">Email notifications for new job matches</label>
+            </div>
+            </div>
+
+            <div class="form-group">
+            <div class="checkbox-group">
+                <input type="checkbox" id="weekly-digest" [(ngModel)]="weeklyDigest">
+                <label for="weekly-digest">Weekly job digest</label>
+            </div>
+            </div>
+
+            <div class="form-group">
+            <label>Alert frequency</label>
+            <select class="form-select" [(ngModel)]="alertFrequency">
+                <option value="immediate">Immediate</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+            </select>
+            </div>
+        </div>
+
+        <!-- Privacy Policy Section -->
+        <div *ngIf="activeSection === 'privacy'" class="settings-section">
+            <h3>Privacy Policy</h3>
+            
+            <div class="privacy-content">
+            <p>Your privacy is important to us. We are committed to protecting your personal information.</p>
+            <a href="#" class="link">Read full Privacy Policy</a>
+            </div>
+        </div>
+
+        <!-- Log Out Section -->
+        <div *ngIf="activeSection === 'logout'" class="settings-section">
+            <h3>Log Out</h3>
+            
+            <div class="logout-content">
+            <p>Are you sure you want to log out?</p>
+            <button class="btn-danger" (click)="logout()">Log Out</button>
+            </div>
+        </div>
+        </div>
+    </div>
+    </div>
+</div>

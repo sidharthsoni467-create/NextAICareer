@@ -1,0 +1,313 @@
+<div class="filters-overlay" *ngIf="isOpen">
+    <div class="filters-sidebar">
+    <div class="filters-header">
+        <div class="filters-title">
+        <h2>Filters</h2>
+        <span class="filter-count" *ngIf="getFilterCount() > 0">{{ getFilterCount() }}</span>
+        </div>
+        <button class="close-btn" (click)="closeFilters()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+        </button>
+    </div>
+
+    <div class="filters-content">
+        <!-- Basic Job Criteria -->
+        <div class="filter-section">
+        <h3>Basic Job Criteria</h3>
+        <p class="section-subtitle">Job Function (Type) or Work Model...</p>
+
+        <div class="job-function-tags">
+            <div class="selected-tags" *ngIf="selectedJobFunctions.length > 0">
+            <span *ngFor="let func of selectedJobFunctions" class="tag selected">
+                {{ func }}
+                <button class="remove-tag" (click)="removeJobFunction(func)">×</button>
+            </span>
+            </div>
+            
+            <div class="available-tags">
+            <span 
+                *ngFor="let func of availableJobFunctions" 
+                class="tag"
+                [class.selected]="isJobFunctionSelected(func)"
+                (click)="toggleJobFunction(func)"
+            >
+                {{ func }}
+            </span>
+            </div>
+        </div>
+
+        <div class="search-suggestion">
+            <input 
+            type="text" 
+            placeholder="Please select/enter your expected job function"
+            class="function-input"
+            [(ngModel)]="jobFunctionSearch"
+            >
+        </div>
+
+        <div class="excluded-section">
+            <button class="section-toggle" (click)="toggleExcludedTitle()">
+            <span>Excluded Title</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" 
+                    [class.rotated]="showExcludedTitle">
+                <polyline points="6,9 12,15 18,9"></polyline>
+            </svg>
+            </button>
+            
+            <div class="excluded-content" *ngIf="showExcludedTitle">
+            <input 
+                type="text" 
+                placeholder="Enter titles to exclude"
+                class="function-input"
+                [(ngModel)]="excludedTitles"
+            >
+            </div>
+        </div>
+        </div>
+
+        <!-- Compensation & Sponsorship -->
+        <div class="filter-section">
+        <h3>Compensation & Sponsorship</h3>
+        <p class="section-subtitle">Annual Salary / H1B Sponsorship</p>
+        
+        <div class="salary-range">
+            <label>Minimum Salary</label>
+            <input 
+            type="number" 
+            class="salary-input" 
+            placeholder="Enter minimum salary"
+            [(ngModel)]="minSalary"
+            >
+        </div>
+
+        <div class="sponsorship-section">
+            <div class="checkbox-group">
+            <label class="checkbox-item">
+                <input 
+                type="checkbox" 
+                [(ngModel)]="requiresSponsorship"
+                >
+                <span>H1B Sponsorship Required</span>
+            </label>
+            </div>
+        </div>
+        </div>
+
+        <!-- Areas of Interests -->
+        <div class="filter-section">
+        <h3>Areas of Interests</h3>
+        <p class="section-subtitle">Industry / Skill / Role(IC/Manager)...</p>
+        
+        <div class="interests-tags">
+            <span 
+            *ngFor="let interest of areasOfInterest" 
+            class="tag"
+            [class.selected]="isInterestSelected(interest)"
+            (click)="toggleInterest(interest)"
+            >
+            {{ interest }}
+            </span>
+        </div>
+
+        <div class="custom-interest">
+            <input 
+            type="text" 
+            placeholder="Add custom interest"
+            class="function-input"
+            [(ngModel)]="customInterest"
+            (keyup.enter)="addCustomInterest()"
+            >
+        </div>
+        </div>
+
+        <!-- Company Insights -->
+        <div class="filter-section">
+        <h3>Company Insights</h3>
+        <p class="section-subtitle">Company Size(s) / Exclude Staffing Agency...</p>
+        
+        <div class="company-tip">
+            <span class="tip-icon">💡</span>
+            <span>Applying for specific companies?</span>
+        </div>
+        <p class="tip-text">Use filters in the <strong>Company Insights</strong> section to find your target companies.</p>
+
+        <div class="company-size">
+            <label>Company Size</label>
+            <div class="size-options">
+            <span 
+                *ngFor="let size of companySizes" 
+                class="tag"
+                [class.selected]="isCompanySizeSelected(size)"
+                (click)="toggleCompanySize(size)"
+            >
+                {{ size }}
+            </span>
+            </div>
+        </div>
+
+        <div class="exclude-staffing">
+            <div class="checkbox-group">
+            <label class="checkbox-item">
+                <input 
+                type="checkbox" 
+                [(ngModel)]="excludeStaffingAgency"
+                >
+                <span>Exclude Staffing Agencies</span>
+            </label>
+            </div>
+        </div>
+        </div>
+
+        <!-- Job Type -->
+        <div class="filter-section">
+        <h3>Job Type</h3>
+        
+        <div class="checkbox-group">
+            <label class="checkbox-item">
+            <input 
+                type="checkbox" 
+                [checked]="isJobTypeSelected('Full-time')"
+                (change)="toggleJobType('Full-time')"
+            >
+            <span>Full-time</span>
+            </label>
+            
+            <label class="checkbox-item">
+            <input 
+                type="checkbox" 
+                [checked]="isJobTypeSelected('Part-time')"
+                (change)="toggleJobType('Part-time')"
+            >
+            <span>Part-time</span>
+            </label>
+            
+            <label class="checkbox-item">
+            <input 
+                type="checkbox" 
+                [checked]="isJobTypeSelected('Contract')"
+                (change)="toggleJobType('Contract')"
+            >
+            <span>Contract</span>
+            </label>
+            
+            <label class="checkbox-item" [class.selected]="isJobTypeSelected('Internship')">
+            <input 
+                type="checkbox" 
+                [checked]="isJobTypeSelected('Internship')"
+                (change)="toggleJobType('Internship')"
+            >
+            <span>Internship</span>
+            </label>
+        </div>
+        </div>
+
+        <!-- Work Model -->
+        <div class="filter-section">
+        <h3>Work Model</h3>
+        
+        <div class="checkbox-group">
+            <label class="checkbox-item">
+            <input 
+                type="checkbox" 
+                [checked]="isWorkModelSelected('Onsite')"
+                (change)="toggleWorkModel('Onsite')"
+            >
+            <span>Onsite</span>
+            </label>
+            
+            <label class="checkbox-item">
+            <input 
+                type="checkbox" 
+                [checked]="isWorkModelSelected('Hybrid')"
+                (change)="toggleWorkModel('Hybrid')"
+            >
+            <span>Hybrid</span>
+            </label>
+            
+            <label class="checkbox-item" [class.selected]="isWorkModelSelected('Remote')">
+            <input 
+                type="checkbox" 
+                [checked]="isWorkModelSelected('Remote')"
+                (change)="toggleWorkModel('Remote')"
+            >
+            <span>Remote</span>
+            </label>
+        </div>
+        </div>
+
+        <!-- Location -->
+        <div class="filter-section">
+        <h3>Location</h3>
+        
+        <div class="location-list" *ngIf="selectedLocations.length > 0">
+            <div 
+            *ngFor="let location of selectedLocations; let i = index" 
+            class="location-item"
+            >
+            <div class="location-info">
+                <span class="location-name">{{ location.location }}</span>
+                <span class="location-radius">{{ location.radius }}mi</span>
+            </div>
+            <button class="remove-location" (click)="removeLocation(i)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            </div>
+        </div>
+
+        <div class="location-input-group">
+            <input 
+            type="text" 
+            class="location-input" 
+            placeholder="Indianapolis, IN"
+            [(ngModel)]="locationSearch"
+            >
+            <select class="radius-select" [(ngModel)]="locationRadius">
+            <option value="25">25mi</option>
+            <option value="50">50mi</option>
+            <option value="100">100mi</option>
+            <option value="200">200mi</option>
+            </select>
+        </div>
+        
+        <button class="add-location-btn" (click)="addLocation()" [disabled]="!locationSearch.trim()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Add
+        </button>
+        </div>
+
+        <!-- Experience Level -->
+        <div class="filter-section">
+        <h3>Experience Level</h3>
+        
+        <div class="checkbox-group">
+            <label class="checkbox-item" *ngFor="let level of experienceLevels">
+            <input 
+                type="checkbox" 
+                [checked]="isExperienceLevelSelected(level)"
+                (change)="toggleExperienceLevel(level)"
+            >
+            <span>{{ level }}</span>
+            </label>
+        </div>
+        </div>
+    </div>
+
+    <div class="filters-footer">
+        <button class="btn-secondary" (click)="clearAllFilters()">
+        Clear All
+        </button>
+        <button class="btn-primary" (click)="applyFilters()">
+        UPDATE
+        </button>
+    </div>
+    </div>
+</div>

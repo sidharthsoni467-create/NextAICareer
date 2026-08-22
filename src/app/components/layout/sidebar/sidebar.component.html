@@ -1,0 +1,48 @@
+<aside class="sidebar">
+    <div class="sidebar-header">
+    <div class="logo">
+        <div class="logo-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L2 7v10c0 5.55 3.84 9.74 9 11 5.16-1.26 9-5.45 9-11V7l-10-5z" 
+                fill="currentColor"/>
+        </svg>
+        </div>
+        <span class="logo-text">NextAICareer</span>
+    </div>
+    </div>
+
+    <nav class="sidebar-nav">
+    <ul class="nav-list">
+        <li *ngFor="let item of menuItems" class="nav-item">
+        <a 
+            [routerLink]="item.route" 
+            class="nav-link"
+            [class.active]="item.isActive"
+            routerLinkActive="active"
+        >
+            <i class="nav-icon" [innerHTML]="getIcon(item.icon)"></i>
+            <span class="nav-label">{{ item.label }}</span>
+        </a>
+        </li>
+    </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+    <!-- <div class="footer-item">
+        <i [innerHTML]="getIcon('message-circle')"></i>
+        <span>Messages</span>
+    </div>
+    <div class="footer-item">
+        <i [innerHTML]="getIcon('download')"></i>
+        <span>Download App</span>
+    </div>
+    <div class="footer-item">
+        <i [innerHTML]="getIcon('message-square')"></i>
+        <span>Feedback</span>
+    </div> -->
+    <div class="footer-item" (click)="openSettingsModal()">
+        <i [innerHTML]="getIcon('settings')"></i>
+        <span>Settings</span>
+    </div>
+    </div>
+</aside>

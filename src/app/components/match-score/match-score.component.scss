@@ -1,0 +1,80 @@
+.match-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  .score-circle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .progress-ring {
+      transform: rotate(-90deg);
+
+      .progress-ring-background {
+        opacity: 0.2;
+      }
+
+      .progress-ring-progress {
+        transition: stroke-dashoffset 0.5s ease-in-out;
+      }
+    }
+
+    .score-text {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .score-number {
+        font-size: 16px;
+        font-weight: 700;
+        color: currentColor;
+      }
+    }
+  }
+
+  .match-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-top: 8px;
+    color: currentColor;
+  }
+
+  .additional-info {
+    font-size: 9px;
+    color: currentColor;
+    opacity: 0.8;
+    margin-top: 4px;
+  }
+
+  &.good-match {
+    color: #059669;
+    
+    .progress-ring-background,
+    .progress-ring-progress {
+      stroke: #059669;
+    }
+  }
+
+  &.strong-match {
+    color: #0ea5e9;
+    
+    .progress-ring-background,
+    .progress-ring-progress {
+      stroke: #0ea5e9;
+    }
+  }
+
+  &.perfect-match {
+    color: #7c3aed;
+    
+    .progress-ring-background,
+    .progress-ring-progress {
+      stroke: #7c3aed;
+    }
+  }
+}

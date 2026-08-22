@@ -1,0 +1,197 @@
+<div class="jobs-page">
+    <div class="jobs-header">
+        <div class="jobs-tabs">
+            <button 
+                class="tab-btn"
+                [class.active]="activeTab === 'recommended'"
+                (click)="setActiveTab('recommended')"
+            >
+                Recommended
+            </button>
+            <button 
+                class="tab-btn"
+                [class.active]="activeTab === 'liked'"
+                (click)="setActiveTab('liked')"
+            >
+                Liked <span class="count">{{ likedJobsCount }}</span>
+            </button>
+            <button 
+                class="tab-btn"
+                [class.active]="activeTab === 'applied'"
+                (click)="setActiveTab('applied')"
+            >
+                Applied <span class="count">{{ appliedJobsCount }}</span>
+            </button>
+            <!-- <button 
+                class="tab-btn"
+                [class.active]="activeTab === 'external'"
+                (click)="setActiveTab('external')"
+            >
+                External <span class="count">{{ externalJobsCount }}</span>
+            </button> -->
+        </div>
+
+        <div class="jobs-controls" *ngIf="shouldShowSort() || shouldShowFilters()">
+            <!-- Sort Dropdown - Only show for recommended tab -->
+            <div class="sort-dropdown" *ngIf="shouldShowSort()">
+                <button class="sort-btn" (click)="toggleSortDropdown()">
+                    <span>{{ getSortLabel() }}</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6,9 12,15 18,9"></polyline>
+                    </svg>
+                </button>
+                <div class="dropdown-menu" *ngIf="showSortDropdown">
+                    <button 
+                        *ngFor="let option of sortOptions" 
+                        class="dropdown-item"
+                        [class.active]="currentSort === option.value"
+                        (click)="setSortOption(option.value)"
+                    >
+                        {{ option.label }}
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filters Button - Only show for recommended tab -->
+            <button class="filter-btn" (click)="toggleFilters()" *ngIf="shouldShowFilters()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="22,3 2,3 10,12.46 10,19 14,21 14,12.46"></polygon>
+                </svg>
+                Filters
+                <span class="filter-count" *ngIf="getFilterCount() > 0">{{ getFilterCount() }}</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Filters Modal - Only for recommended tab -->
+    <app-filters-modal
+        *ngIf="shouldShowFilters()"
+        [isOpen]="showFilters"
+        [currentFilters]="selectedFilters"
+        [availableFilters]="availableFilters"
+        (closeEvent)="closeFilters()"
+        (filtersChanged)="onFiltersChanged($event)"
+    ></app-filters-modal>
+
+    <!-- Job Type Filter Chips - Only for recommended tab -->
+    <div class="job-types" *ngIf="availableFilters && shouldShowFilters()">
+        <div class="job-type-chips">
+            <button 
+                *ngFor="let type of getJobTypeChips()" 
+                class="chip"
+                [class.active]="isJobTypeSelected(type.value)"
+                (click)="toggleJobType(type.value)"
+            >
+                {{ type.label }}
+                <span class="chip-count" *ngIf="type.count">{{ type.count }}</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Tab-specific messages -->
+    <div class="tab-info" *ngIf="!loading">
+        <div class="tab-message">
+            <p>{{ getTabStatusMessage() }}</p>
+        </div>
+    </div>
+
+    <div class="jobs-content">
+        <!-- Loading State -->
+        <div class="loading-state" *ngIf="loading">
+            <div class="loading-spinner"></div>
+            <p>Loading jobs...</p>
+        </div>
+
+        <!-- Jobs List -->
+        <div class="jobs-list" *ngIf="!loading && jobs.length > 0">
+            <app-job-card 
+                *ngFor="let job of jobs; trackBy: trackByJobId"
+                [job]="job"
+                [isApplied]="isJobApplied(job.id)"
+                [isSaved]="isJobSaved(job.id)"
+                (apply)="onApplyToJob($event)"
+                (save)="onSaveJob($event)"
+                (askOrionClicked)="onAskOrion($event)"
+            ></app-job-card>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" *ngIf="!loading && jobs.length === 0">
+            <div class="empty-icon">🔍</div>
+            <h3 *ngIf="activeTab === 'recommended'">No jobs found</h3>
+            <h3 *ngIf="activeTab === 'applied'">No applications yet</h3>
+            <h3 *ngIf="activeTab === 'liked'">No saved jobs yet</h3>
+            <h3 *ngIf="activeTab === 'external'">No external applications</h3>
+            
+            <p *ngIf="activeTab === 'recommended' && hasFilters()">
+                Try adjusting your filters or search criteria to see more results.
+            </p>
+            <p *ngIf="activeTab === 'recommended' && !hasFilters()">
+                We're working on finding the perfect matches for you. Check back soon!
+            </p>
+            <p *ngIf="activeTab === 'applied'">
+                Start applying to jobs from the recommended tab to track your applications here.
+            </p>
+            <p *ngIf="activeTab === 'liked'">
+                Save interesting jobs from the recommended tab to view them here later.
+            </p>
+            <p *ngIf="activeTab === 'external'">
+                External applications you make on company websites will be tracked here.
+            </p>
+        </div>
+
+        <!-- Enhanced Pagination with more options -->
+        <app-pagination 
+            *ngIf="!loading && totalPages > 1"
+            [currentPage]="currentPage"
+            [totalPages]="totalPages"
+            [total]="totalJobs"
+            [itemsPerPage]="itemsPerPage"
+            [showInfo]="true"
+            [showJumpToPage]="totalPages > 10"
+            (pageChange)="onPageChange($event)"
+            (pageSizeChange)="onPageSizeChange($event)"
+        ></app-pagination>
+    </div>
+
+    <!-- Orion Assistant Modal -->
+    <div class="orion-modal" *ngIf="showOrionModal" (click)="closeOrionModal()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h3>🔮 Orion - Your AI Copilot</h3>
+                <button class="modal-close" (click)="closeOrionModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="orion-greeting">
+                    <p><strong>Welcome back, {{ getUserName() }}!</strong></p>
+                    <p>It's great to see you again. Let's resume your journey towards your dream job.</p>
+                </div>
+                <div class="job-questions" *ngIf="selectedJobForOrion">
+                    <p><strong>I see that you're asking about this {{ selectedJobForOrion.experience_level }} role at {{ selectedJobForOrion.company.name }}. What would you like to know?</strong></p>
+                    <div class="job-details">
+                        <h4>{{ selectedJobForOrion.title }}</h4>
+                        <div class="job-meta">
+                            <span class="location">📍 {{ selectedJobForOrion.location }}</span>
+                            <span class="job-type">💼 {{ selectedJobForOrion.job_type }}</span>
+                            <span class="match-score" [class]="getMatchTypeColor(selectedJobForOrion.match_type)">
+                            🎯 {{ selectedJobForOrion.match_score | number:'1.0-0' }}% {{ selectedJobForOrion.match_type }}
+                            </span>
+                        </div>
+                        <div class="salary" *ngIf="selectedJobForOrion.salary_min || selectedJobForOrion.salary_max">
+                            💰 {{ formatSalary(selectedJobForOrion) }}
+                        </div>
+                    </div>
+                    <div class="suggested-questions">
+                        <p><strong>Here are some questions I can help you with:</strong></p>
+                        <ul>
+                            <li>What skills should I highlight for this role?</li>
+                            <li>How does my experience match this position?</li>
+                            <li>What questions should I prepare for the interview?</li>
+                            <li>How can I improve my application for similar roles?</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

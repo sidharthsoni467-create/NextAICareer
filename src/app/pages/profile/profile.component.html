@@ -1,0 +1,422 @@
+<div class="profile-page">
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Loading profile...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !isLoading" class="error-container">
+    <p>{{ error }}</p>
+    <button (click)="loadProfile()" class="retry-btn">Retry</button>
+  </div>
+
+  <!-- Main Content -->
+  <div *ngIf="!isLoading && !error">
+    <nav class="profile-tabs">
+      <button *ngFor="let tab of tabs; let i = index"
+        class="tab-btn"
+        [class.active]="activeTab === i"
+        (click)="scrollToSection(i)">
+        {{ tab }}
+      </button>
+    </nav>
+
+    <main class="profile-content">
+      <div class="profile-main-scroll" #scrollContainer (scroll)="onScroll()">
+        <!-- Personal Section -->
+        <section #personalSection class="profile-section">
+          <header class="section-header">
+            <h3>{{ user.name || 'Your Name' }}</h3>
+            <button class="edit-btn" (click)="setEdit('personal')" aria-label="Edit Personal">
+              <svg width="20" height="20" fill="none" stroke="#374151" stroke-width="2">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19.5 3 21l1.5-4L16.5 3.5z"/>
+              </svg>
+            </button>
+          </header>
+          <div *ngIf="!isEditing('personal'); else editPersonal">
+            <div class="profile-contact-row" *ngIf="user.location || user.email || user.phone">
+              <span class="profile-chip" *ngIf="user.location">{{ user.location }}</span>
+              <span class="profile-chip" *ngIf="user.email">{{ user.email }}</span>
+              <span class="profile-chip" *ngIf="user.phone">{{ user.phone }}</span>
+            </div>
+            <div class="profile-contact-row" *ngIf="user.linkedin || user.github">
+              <span class="profile-chip" *ngIf="user.linkedin">
+                <a href="{{ user.linkedin }}" target="_blank">LinkedIn</a>
+              </span>
+              <span class="profile-chip" *ngIf="user.github">
+                <a href="{{ user.github }}" target="_blank">GitHub</a>
+              </span>
+            </div>
+            <div *ngIf="!user.name && !user.email && !user.location" class="empty-state">
+              <p>No personal information added yet. Click edit to add your details.</p>
+            </div>
+          </div>
+          <ng-template #editPersonal>
+            <div class="edit-section">
+              <input [(ngModel)]="user.name" placeholder="Full Name" />
+              <input [(ngModel)]="user.location" placeholder="Location" />
+              <input [(ngModel)]="user.email" placeholder="Email" type="email" />
+              <input [(ngModel)]="user.phone" placeholder="Phone" />
+              <input [(ngModel)]="user.linkedin" placeholder="LinkedIn URL" />
+              <input [(ngModel)]="user.github" placeholder="GitHub URL" />
+              <div class="edit-actions">
+                <button (click)="saveEdit('personal')">Save</button>
+                <button (click)="cancelEdit()">Cancel</button>
+              </div>
+            </div>
+          </ng-template>
+        </section>
+
+        <!-- Education Section -->
+        <section #educationSection class="profile-section">
+          <header class="section-header">
+            <h3>Education</h3>
+            <div class="header-actions">
+              <button *ngIf="isEditing('education')" class="add-btn" (click)="addEducation()">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 5v14m-7-7h14"/>
+                </svg>
+                Add
+              </button>
+              <button class="edit-btn" (click)="setEdit('education')" aria-label="Edit Education">
+                <svg width="20" height="20" fill="none" stroke="#374151" stroke-width="2">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19.5 3 21l1.5-4L16.5 3.5z"/>
+                </svg>
+              </button>
+            </div>
+          </header>
+          <div *ngIf="!isEditing('education'); else editEducation">
+            <div class="education-list" *ngIf="hasData('education')">
+              <div *ngFor="let edu of education" class="education-item">
+                <div class="edu-timeline-dot"></div>
+                <div class="edu-details">
+                <div class="edu-dates">
+                <ng-container *ngIf="edu.start">
+                  {{ edu.start }}
+                    <span class="arrow">⇢</span>
+                  </ng-container>
+                  {{ edu.end }}
+                </div>
+                <div class="edu-stream">{{ edu.stream }}</div>
+                <div class="edu-school">{{ edu.school }}</div>
+                <div class="edu-degree">{{ edu.degree }}</div>
+                <div class="edu-score" *ngIf="edu.score">{{ edu.score }}</div>
+
+                </div>
+              </div>
+            </div>
+            <div *ngIf="!hasData('education')" class="empty-state">
+              <p>No education history added yet. Click edit to add your education.</p>
+            </div>
+          </div>
+          <ng-template #editEducation>
+            <div class="edit-section">
+              <div *ngFor="let edu of education; let i = index" class="edit-item">
+                <div class="edit-item-header">
+                  <h4>Education {{ i + 1 }}</h4>
+                  <button *ngIf="education.length > 1" class="remove-btn" (click)="removeEducation(i)">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                  </button>
+                </div>
+                <input [(ngModel)]="education[i].school" placeholder="School/Institution" />
+                <input [(ngModel)]="education[i].degree" placeholder="Degree/Program" />
+                <div class="date-row">
+                  <input [(ngModel)]="education[i].start" placeholder="Start Date" />
+                  <input [(ngModel)]="education[i].end" placeholder="End Date" />
+                </div>
+                <input [(ngModel)]="education[i].score" placeholder="GPA/Score (optional)" />
+              </div>
+              <div class="edit-actions">
+                <button (click)="saveEdit('education')">Save</button>
+                <button (click)="cancelEdit()">Cancel</button>
+              </div>
+            </div>
+          </ng-template>
+        </section>
+
+        <!-- Experience Section -->
+        <section #experienceSection class="profile-section">
+          <header class="section-header">
+            <h3>Work Experience</h3>
+            <div class="header-actions">
+              <button *ngIf="isEditing('experience')" class="add-btn" (click)="addExperience()">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 5v14m-7-7h14"/>
+                </svg>
+                Add
+              </button>
+              <button class="edit-btn" (click)="setEdit('experience')" aria-label="Edit Experience">
+                <svg width="20" height="20" fill="none" stroke="#374151" stroke-width="2">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19.5 3 21l1.5-4L16.5 3.5z"/>
+                </svg>
+              </button>
+            </div>
+          </header>
+          <div *ngIf="!isEditing('experience'); else editExperience">
+            <div class="experience-list" *ngIf="hasData('experience')">
+              <div *ngFor="let exp of experience" class="experience-item">
+                <div class="exp-dates">{{ exp.start }} <span class="arrow">⇢</span> {{ exp.end }}</div>
+                <div class="exp-title">{{ exp.title }} at {{ exp.company }}</div>
+                <div class="exp-location">{{ exp.location }}</div>
+                <div class="exp-description" *ngIf="exp.description">{{ exp.description }}</div>
+              </div>
+            </div>
+            <div *ngIf="!hasData('experience')" class="empty-state">
+              <p>No work experience added yet. Click edit to add your experience.</p>
+            </div>
+          </div>
+          <ng-template #editExperience>
+            <div class="edit-section">
+              <div *ngFor="let exp of experience; let i = index" class="edit-item">
+                <div class="edit-item-header">
+                  <h4>Experience {{ i + 1 }}</h4>
+                  <button *ngIf="experience.length > 1" class="remove-btn" (click)="removeExperience(i)">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                  </button>
+                </div>
+                <input [(ngModel)]="experience[i].company" placeholder="Company" />
+                <input [(ngModel)]="experience[i].title" placeholder="Job Title" />
+                <div class="date-row">
+                  <input [(ngModel)]="experience[i].start" placeholder="Start Date" />
+                  <input [(ngModel)]="experience[i].end" placeholder="End Date" />
+                </div>
+                <input [(ngModel)]="experience[i].location" placeholder="Location" />
+                <textarea [(ngModel)]="experience[i].description" placeholder="Job Description" rows="3"></textarea>
+              </div>
+              <div class="edit-actions">
+                <button (click)="saveEdit('experience')">Save</button>
+                <button (click)="cancelEdit()">Cancel</button>
+              </div>
+            </div>
+          </ng-template>
+        </section>
+
+        <!-- Projects Section -->
+        <section #projectsSection class="profile-section">
+          <header class="section-header">
+            <h3>Projects</h3>
+            <div class="header-actions">
+              <button *ngIf="isEditing('projects')" class="add-btn" (click)="addProject()">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 5v14m-7-7h14"/>
+                </svg>
+                Add
+              </button>
+              <button class="edit-btn" (click)="setEdit('projects')" aria-label="Edit Projects">
+                <svg width="20" height="20" fill="none" stroke="#374151" stroke-width="2">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19.5 3 21l1.5-4L16.5 3.5z"/>
+                </svg>
+              </button>
+            </div>
+          </header>
+          <div *ngIf="!isEditing('projects'); else editProjects">
+            <div class="projects-list" *ngIf="projects && projects.length > 0">
+              <div *ngFor="let project of projects" class="project-item">
+                <div class="project-dates">{{ project.start }} <span class="arrow">⇢</span> {{ project.end }}</div>
+                <div class="project-title">{{ project.name }}</div>
+                <div class="project-tech" *ngIf="project.technologies?.length">
+                  <strong>Tech/Stack:</strong> {{ project.technologies.join(', ') }}
+                </div>
+                <div class="project-description">{{ project.description }}</div>
+                <div *ngIf="project.url" class="project-url">
+                  <strong>URL:</strong>
+                  <a [href]="project.url" target="_blank">{{ project.url }}</a>
+                </div>
+                <ul *ngIf="project.keyFeatures && project.keyFeatures.length" class="project-features">
+                  <li *ngFor="let feature of project.keyFeatures">{{ feature }}</li>
+                </ul>
+              </div>
+            </div>
+            <div *ngIf="!projects || projects.length === 0" class="empty-state">
+              <p>No projects added yet. Click edit to add your projects.</p>
+            </div>
+          </div>
+          <ng-template #editProjects>
+            <div class="edit-section">
+              <div *ngFor="let project of projects; let i = index" class="edit-item">
+                <div class="edit-item-header">
+                  <h4>Project {{ i + 1 }}</h4>
+                  <button *ngIf="projects.length > 1" class="remove-btn" (click)="removeProject(i)">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                  </button>
+                </div>
+                <input [(ngModel)]="projects[i].name" placeholder="Project Name" />
+                <textarea [(ngModel)]="projects[i].description" placeholder="Description"></textarea>
+                <input [(ngModel)]="projects[i].technologiesString"
+                      (ngModelChange)="onTechnologiesStringChange(i)"
+                      placeholder="Technologies (comma separated)" />
+                <div class="date-row">
+                  <input [(ngModel)]="projects[i].start" placeholder="Start Date" />
+                  <input [(ngModel)]="projects[i].end" placeholder="End Date" />
+                </div>
+                <input [(ngModel)]="projects[i].url" placeholder="Project URL (optional)" />
+              <textarea [(ngModel)]="projects[i].keyFeaturesString"
+                        (ngModelChange)="onKeyFeaturesStringChange(i)"
+                        placeholder="Key Features (one per line)"></textarea>
+              </div>
+              <div class="edit-actions">
+                <button (click)="saveEdit('projects')">Save</button>
+                <button (click)="cancelEdit()">Cancel</button>
+              </div>
+            </div>
+          </ng-template>
+        </section>
+
+
+
+        <!-- Skills Section -->
+        <section #skillsSection class="profile-section">
+          <header class="section-header">
+            <h3>Skills</h3>
+            <button class="edit-btn" (click)="setEdit('skills')" aria-label="Edit Skills">
+              <svg width="20" height="20" fill="none" stroke="#374151" stroke-width="2">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19.5 3 21l1.5-4L16.5 3.5z"/>
+              </svg>
+            </button>
+          </header>
+          <div *ngIf="!isEditing('skills'); else editSkills">
+            <div class="skills-list" *ngIf="hasData('skills')">
+              <span *ngFor="let skill of skills" class="skill-chip">{{ skill }}</span>
+            </div>
+            <div *ngIf="!hasData('skills')" class="empty-state">
+              <p>No skills added yet. Click edit to add your skills.</p>
+            </div>
+          </div>
+          <ng-template #editSkills>
+            <div class="edit-section">
+              <textarea [(ngModel)]="skillsString" rows="4" 
+                placeholder="Enter skills separated by commas (e.g., JavaScript, Python, React)"></textarea>
+              <div class="edit-actions">
+                <button (click)="updateSkillsAndSave()">Save</button>
+                <button (click)="cancelEdit()">Cancel</button>
+              </div>
+            </div>
+          </ng-template>
+        </section>
+
+        <!-- Equal Employment Section -->
+        <section #equalSection class="profile-section">
+          <header class="section-header">
+            <h3>Equal Employment</h3>
+            <button class="edit-btn" (click)="setEdit('equal')" aria-label="Edit Equal Employment">
+              <svg width="20" height="20" fill="none" stroke="#374151" stroke-width="2">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19.5 3 21l1.5-4L16.5 3.5z"/>
+              </svg>
+            </button>
+          </header>
+          <div *ngIf="!isEditing('equal'); else editEqual">
+            <div class="equal-employment-list">
+              <div class="ee-row" *ngIf="equalEmployment.usWorkAuth">
+                <span>Are you authorized to work in the US?</span>
+                <span class="ee-value">{{ equalEmployment.usWorkAuth }}</span>
+              </div>
+              <div class="ee-row" *ngIf="equalEmployment.disability">
+                <span>Do you have a disability?</span>
+                <span class="ee-value">{{ equalEmployment.disability }}</span>
+              </div>
+              <div class="ee-row" *ngIf="equalEmployment.gender">
+                <span>What is your gender?</span>
+                <span class="ee-value">{{ equalEmployment.gender }}</span>
+              </div>
+              <div class="ee-row" *ngIf="equalEmployment.visa">
+                <span>Will you require sponsorship for employment visa status?</span>
+                <span class="ee-value">{{ equalEmployment.visa }}</span>
+              </div>
+              <div class="ee-row" *ngIf="equalEmployment.lgbtq">
+                <span>Do you identify as LGBTQ+?</span>
+                <span class="ee-value">{{ equalEmployment.lgbtq }}</span>
+              </div>
+              <div class="ee-row" *ngIf="equalEmployment.veteran">
+                <span>Are you a veteran?</span>
+                <span class="ee-value">{{ equalEmployment.veteran }}</span>
+              </div>
+              <div class="ee-row" *ngIf="equalEmployment.race">
+                <span>How would you identify your race?</span>
+                <span class="ee-value">{{ equalEmployment.race }}</span>
+              </div>
+              <div class="ee-row" *ngIf="equalEmployment.hispanic">
+                <span>Are you Hispanic or Latino?</span>
+                <span class="ee-value">{{ equalEmployment.hispanic }}</span>
+              </div>
+            </div>
+            <div *ngIf="!hasData('equal')" class="empty-state">
+              <p>No equal employment information provided. Click edit to add details.</p>
+            </div>
+          </div>
+          <ng-template #editEqual>
+            <div class="edit-section">
+              <select [(ngModel)]="equalEmployment.usWorkAuth">
+                <option value="">US Work Authorization?</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+              <select [(ngModel)]="equalEmployment.disability">
+                <option value="">Do you have a disability?</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+              <select [(ngModel)]="equalEmployment.gender">
+                <option value="">Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Non-binary">Non-binary</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+              <select [(ngModel)]="equalEmployment.visa">
+                <option value="">Require visa sponsorship?</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+              <select [(ngModel)]="equalEmployment.lgbtq">
+                <option value="">Do you identify as LGBTQ+?</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+              <select [(ngModel)]="equalEmployment.veteran">
+                <option value="">Are you a veteran?</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+              <select [(ngModel)]="equalEmployment.race">
+                <option value="">Race/Ethnicity</option>
+                <option value="Asian">Asian</option>
+                <option value="Black or African American">Black or African American</option>
+                <option value="Hispanic or Latino">Hispanic or Latino</option>
+                <option value="Native American">Native American</option>
+                <option value="White">White</option>
+                <option value="Two or more races">Two or more races</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+              <select [(ngModel)]="equalEmployment.hispanic">
+                <option value="">Are you Hispanic or Latino?</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+              <div class="edit-actions">
+                <button (click)="saveEdit('equal')">Save</button>
+                <button (click)="cancelEdit()">Cancel</button>
+              </div>
+            </div>
+          </ng-template>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>

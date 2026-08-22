@@ -1,0 +1,151 @@
+<div class="pagination-container" *ngIf="totalPages > 0">
+  <!-- Pagination Controls -->
+  <div class="pagination-controls" *ngIf="totalPages > 1">
+    <div class="pagination">
+      <!-- First Button -->
+      <button 
+        class="pagination-btn first-btn"
+        [disabled]="isFirstPage"
+        (click)="goToFirst()"
+        [class.disabled]="isFirstPage"
+        title="Go to first page"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="11,17 6,12 11,7"></polyline>
+          <polyline points="18,17 13,12 18,7"></polyline>
+        </svg>
+      </button>
+
+      <!-- Previous Button -->
+      <button 
+        class="pagination-btn prev-btn"
+        [disabled]="!hasPrevious"
+        (click)="goToPrevious()"
+        [class.disabled]="!hasPrevious"
+        title="Go to previous page"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15,18 9,12 15,6"></polyline>
+        </svg>
+        Previous
+      </button>
+
+      <!-- Page Numbers -->
+      <div class="page-numbers">
+        <button
+          *ngFor="let page of visiblePages"
+          class="page-btn"
+          [class.active]="page === currentPage"
+          [class.ellipsis]="page === '...'"
+          [disabled]="page === '...'"
+          (click)="page !== '...' && onPageChange(+page)"
+          [title]="page === '...' ? '' : 'Go to page ' + page"
+        >
+          {{ page }}
+        </button>
+      </div>
+
+      <!-- Next Button -->
+      <button 
+        class="pagination-btn next-btn"
+        [disabled]="!hasNext"
+        (click)="goToNext()"
+        [class.disabled]="!hasNext"
+        title="Go to next page"
+      >
+        Next
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9,18 15,12 9,6"></polyline>
+        </svg>
+      </button>
+
+      <!-- Last Button -->
+      <button 
+        class="pagination-btn last-btn"
+        [disabled]="isLastPage"
+        (click)="goToLast()"
+        [class.disabled]="isLastPage"
+        title="Go to last page"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6,17 11,12 6,7"></polyline>
+          <polyline points="13,17 18,12 13,7"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Jump to Page (Optional) -->
+    <div class="jump-to-page" *ngIf="showJumpToPage && totalPages > 10">
+      <span>Go to page:</span>
+      <input 
+        type="number" 
+        [(ngModel)]="jumpToPageInput"
+        [min]="1" 
+        [max]="totalPages"
+        (keyup.enter)="onJumpToPage()"
+        class="page-input"
+      >
+      <button class="jump-btn" (click)="onJumpToPage()">Go</button>
+    </div>
+  </div>
+
+  <!-- Pagination Info -->
+  <div class="pagination-info" *ngIf="showInfo && total > 0">
+    <div class="results-info">
+      <span class="results-text">
+        Showing {{ getStartItem() | number }}-{{ getEndItem() | number }} of {{ total | number }} jobs
+      </span>
+      <span class="page-info">
+        (Page {{ currentPage }} of {{ totalPages }})
+      </span>
+    </div>
+
+    <!-- Page Size Selector -->
+    <div class="page-size-selector" *ngIf="total > 5">
+      <span>Show:</span>
+        <select 
+        [value]="itemsPerPage" 
+        (change)="onPageSizeChange($event)"
+        class="page-size-select"
+        >
+        <option 
+          *ngFor="let size of pageSizeOptions" 
+          [value]="size"
+          [selected]="size === itemsPerPage"
+        >
+          {{ size }} per page
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Mobile-friendly simplified pagination -->
+  <div class="mobile-pagination" *ngIf="totalPages > 1">
+    <button 
+      class="mobile-btn"
+      [disabled]="!hasPrevious"
+      (click)="goToPrevious()"
+      [class.disabled]="!hasPrevious"
+    >
+      ← Previous
+    </button>
+    
+    <span class="mobile-page-info">
+      {{ currentPage }} / {{ totalPages }}
+    </span>
+    
+    <button 
+      class="mobile-btn"
+      [disabled]="!hasNext"
+      (click)="goToNext()"
+      [class.disabled]="!hasNext"
+    >
+      Next →
+    </button>
+  </div>
+</div>
+
+<!-- Empty state message when no results -->
+<div class="no-results" *ngIf="total === 0 && !totalPages">
+  <p>No results found</p>
+</div>

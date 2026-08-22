@@ -1,0 +1,15 @@
+<div class="app-layout">
+    <app-sidebar (openSettings)="openSettingsModal()"></app-sidebar>
+    <div class="main-content">
+    <app-header></app-header>
+    <main class="content">
+        <router-outlet></router-outlet>
+    </main>
+    </div>
+</div>
+
+<!-- Settings Modal -->
+<app-settings-modal
+    [isOpen]="showSettingsModal"
+    (closeEvent)="closeSettingsModal()"
+></app-settings-modal>

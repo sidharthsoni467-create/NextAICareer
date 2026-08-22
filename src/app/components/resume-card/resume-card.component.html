@@ -1,0 +1,89 @@
+<div class="resume-card">
+  <div class="resume-header">
+    <div class="resume-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14,2 14,8 20,8"></polyline>
+        <line x1="16" y1="13" x2="8" y2="13"></line>
+        <line x1="16" y1="17" x2="8" y2="17"></line>
+        <polyline points="10,9 9,9 8,9"></polyline>
+      </svg>
+    </div>
+    
+    <div class="resume-info">
+      <div class="resume-name">
+        {{ resume.name }}
+        <span class="primary-badge" *ngIf="resume.isPrimary">PRIMARY</span>
+      </div>
+      
+      <div class="resume-meta">
+        <div class="meta-item">
+          <span class="label">Target Job Title</span>
+          <span class="value">{{ resume.targetJobTitle || '—' }}</span>
+        </div>
+        
+        <div class="meta-item">
+          <span class="label">Last Modified</span>
+          <span class="value">{{ getTimeAgo(resume.lastModified) }}</span>
+        </div>
+        
+        <div class="meta-item">
+          <span class="label">Created</span>
+          <span class="value">{{ getTimeAgo(resume.created) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="resume-actions">
+      <button class="action-btn" (click)="onEdit()" title="Edit resume">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+        </svg>
+      </button>
+      
+      <button class="action-btn" (click)="onDownload()" title="Download resume">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"></path>
+          <polyline points="7,10 12,15 17,10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+      </button>
+      
+      <div class="dropdown" [class.open]="showDropdown">
+        <button class="action-btn dropdown-toggle" (click)="toggleDropdown()" title="More options">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="1"></circle>
+            <circle cx="12" cy="5" r="1"></circle>
+            <circle cx="12" cy="19" r="1"></circle>
+          </svg>
+        </button>
+        
+        <div class="dropdown-menu" *ngIf="showDropdown">
+          <button class="dropdown-item" (click)="onSetPrimary()" *ngIf="!resume.isPrimary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"></polygon>
+            </svg>
+            Set as Primary
+          </button>
+          
+          <button class="dropdown-item" (click)="onDuplicate()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+            </svg>
+            Duplicate
+          </button>
+          
+          <button class="dropdown-item danger" (click)="onDelete()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3,6 5,6 21,6"></polyline>
+              <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
+            </svg>
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
